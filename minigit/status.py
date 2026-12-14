@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .common import REPO_DIR, hash_content
 from .index import load_index
+from .storage import read_object
 
 
 def diff_dicts(nou, vechi):
@@ -46,9 +47,8 @@ def get_branch_commit(repo_root, branch):
 
 
 def get_commit_files(repo_root, commit_hash):
-    path = Path(repo_root) / REPO_DIR / "commits" / commit_hash
-    with open(path, "r") as file:
-        return json.load(file)["files"]
+    data = json.loads(read_object(repo_root, commit_hash))
+    return data["fisiere"]
 
 
 def compute_status(repo_root):

@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from minigit.repository import init_repository
 from minigit.index import add_file, remove_file, load_index
+from minigit.commit_log import commit as commit_fn
 from minigit.status import compute_status, show_status
 
 
@@ -21,8 +22,6 @@ class TestStatus(unittest.TestCase):
         self.root = Path(self.tmp.name).resolve()
         with redirect_stdout(io.StringIO()):
             init_repository(self.root)
-        (self.root / ".minigit" / "commits").mkdir(exist_ok=True)
-        self.commit_counter = 0
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -41,12 +40,8 @@ class TestStatus(unittest.TestCase):
             remove_file(self.root, self.root / path)
 
     def commit(self):
-        self.commit_counter += 1
-        h = "commit" + str(self.commit_counter)
-        data = {"parent": None, "message": "test", "timestamp": 0,
-                "files": load_index(self.root)}
-        (self.root / ".minigit" / "commits" / h).write_text(json.dumps(data))
-        (self.root / ".minigit" / "refs" / "heads" / "main").write_text(h)
+        with redirect_stdout(io.StringIO()):
+            commit_fn(self.root, "test")
 
     def test_repo_nou_gol(self):
         s = compute_status(self.root)
