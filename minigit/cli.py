@@ -3,6 +3,7 @@ import argparse
 from .repository import init_repository
 from .common import find_repo_root
 from .index import add_file, remove_file
+from .status import show_status
 
 
 def main():
@@ -13,6 +14,7 @@ def main():
     subparsers = parser.add_subparsers(dest="command")
 
     subparsers.add_parser("init")
+    subparsers.add_parser("status")
 
     add_parser = subparsers.add_parser("add")
     add_parser.add_argument("file")
@@ -42,6 +44,15 @@ def main():
             return
 
         remove_file(repo_root, args.file)
+
+    elif args.command == "status":
+        repo_root = find_repo_root()
+
+        if repo_root is None:
+            print("Not a MiniGit repository.")
+            return
+
+        show_status(repo_root)
 
     else:
         parser.print_help()
