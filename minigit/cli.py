@@ -5,6 +5,7 @@ from .common import find_repo_root
 from .index import add_file, remove_file
 from .status import show_status
 from .commit_log import commit, log
+from .branches import branch_cmd, switch_cmd
 
 
 def main():
@@ -24,6 +25,12 @@ def main():
     commit_parser.add_argument("-m", dest="message", required=True)
 
     subparsers.add_parser("log")
+
+    branch_parser = subparsers.add_parser("branch")
+    branch_parser.add_argument("name")
+
+    switch_parser = subparsers.add_parser("switch")
+    switch_parser.add_argument("name")
 
     rm_parser = subparsers.add_parser("rm")
     rm_parser.add_argument("file")
@@ -77,6 +84,24 @@ def main():
             return
 
         log(repo_root)
+
+    elif args.command == "branch":
+        repo_root = find_repo_root()
+
+        if repo_root is None:
+            print("Not a MiniGit repository.")
+            return
+
+        branch_cmd(repo_root, args.name)
+
+    elif args.command == "switch":
+        repo_root = find_repo_root()
+
+        if repo_root is None:
+            print("Not a MiniGit repository.")
+            return
+
+        switch_cmd(repo_root, args.name)
 
     else:
         parser.print_help()
