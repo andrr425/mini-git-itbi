@@ -22,25 +22,26 @@ def add_file(repo_root, file_path):
     repo_root = Path(repo_root).resolve()
     file_path = Path(file_path).resolve()
 
-    if not file_path.is_file():
-        print("File not found.")
-        return
-
     try:
-        relative_path = str(file_path.relative_to(repo_root))
+        relative_path = file_path.relative_to(repo_root).as_posix()
     except ValueError:
         print("File is outside the repository.")
         return
 
-    content = file_path.read_bytes()
-    object_hash = store_object(repo_root, content)
-
     index = load_index(repo_root)
-    index[relative_path] = object_hash
 
-    save_index(repo_root, index)
-
-    print(f"Added {relative_path}")
+    if file_path.is_file():
+        content = file_path.read_bytes()
+        index[relative_path] = store_object(repo_root, content)
+        save_index(repo_root, index)
+        print(f"Added {relative_path}")
+    elif index.get(relative_path) is not None:
+        # fisierul era urmarit, dar a fost sters: inregistram stergerea
+        index[relative_path] = None
+        save_index(repo_root, index)
+        print(f"Staged deletion of {relative_path}")
+    else:
+        print("File not found.")
 
 
 def remove_file(repo_root, file_path):
