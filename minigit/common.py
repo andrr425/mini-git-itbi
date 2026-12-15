@@ -20,5 +20,5 @@ def find_repo_root(start_path=None):
 
         if current.parent == current:
             return None
-	
-	current = current.parent
+
+        current = current.parent
